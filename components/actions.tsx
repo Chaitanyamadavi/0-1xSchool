@@ -87,7 +87,7 @@ export function Video({ url, title }: { url: string; title: string }) {
   }
   return (
     <div ref={ref} className={'player panel' + (expanded ? ' expanded' : '')}>
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0">
         {!loaded && (
           <LoaderCircle
             role="status"
@@ -99,9 +99,9 @@ export function Video({ url, title }: { url: string; title: string }) {
           title={title}
           src={preview}
           loading="lazy"
-          allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
+          allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
-          className="relative h-full w-full"
+          className="absolute inset-0 h-full w-full"
           onLoad={() => setLoaded(true)}
         />
       </div>

@@ -1,8 +1,8 @@
 # 0-1xSchool
 
-A C++ and competitive programming classroom by Chaitanya Madavi. The Next.js App Router generates the catalog, notes and solutions at build time. Search, filters, progress and backups run in the browser. The site uses TypeScript, Tailwind CSS, a shadcn-style button, Radix dialogs, Lucide icons, local Geist fonts and local WebP illustrations.
+A C++ and competitive programming classroom by Chaitanya Madavi. The Next.js App Router generates the playlist, catalog and solutions at build time. Search, filters, progress and backups run in the browser. The site uses TypeScript, Tailwind CSS, a shadcn-style button, Radix dialogs, Lucide icons, local Geist fonts and local WebP illustrations.
 
-The starter catalog has 21 introductory lessons, 14 **sample** solutions and five practice sheets. These examples make no claims about the instructor’s submissions. The recording fields are empty until you add the real Google Drive links. Every lesson works as a reading page in the meantime.
+The playlist contains the instructor’s Google Drive recordings. The archive includes 14 **sample** solutions and five practice sheets. The samples make no claims about the instructor’s submissions. The original starter notes in `content/sample-notes/` are unpublished and have no connection to the numbered recordings.
 
 ## Run locally
 
@@ -31,47 +31,22 @@ The tests check roadmap coverage, sheet order, Drive URL conversion, import vali
 
 | Path | What to edit |
 | --- | --- |
-| `content/lectures/*.md` | One lecture per file, with its video, notes and examples |
+| `content/lectures/index.ts` | Numbered Drive links in the recordings array |
 | `content/problems/*.md` | One original solution per file |
 | `content/roadmap/index.ts` | Ordered stages and exact topic names |
 | `content/sheets/index.ts` | Sheet titles and ordered lists of problem IDs |
 | `content/instructor.ts` | Public profile URLs and projects |
 | `app/about/page.tsx` | Instructor introduction |
 
-Use a short, stable lowercase filename with letters, digits and hyphens. The filename without `.md` is the ID in URLs and progress backups. Renaming a file breaks those references. Each file begins with a valid JSON object, a line containing only `---`, then Markdown. Only commit trusted author content. The renderer skips raw HTML and highlights top-level fenced code as C++.
-
-After changing Markdown, restart the development server if it still shows old data. Run the tests and rebuild to publish changes.
-
 ### Add a lecture
 
-For an existing lesson, replace the empty `drive` value in its file. For a new lesson, copy a file or create one such as `content/lectures/read-input.md`. This template is ready to use without a recording.
+Insert one entry in the `recordings` array in [content/lectures/index.ts](content/lectures/index.ts). Use the next number and replace the example URL with the complete Drive sharing link.
 
-````md
-{
-  "title": "Read an integer",
-  "order": 15,
-  "topic": "Introduction to C++",
-  "description": "Read and echo one integer with standard streams.",
-  "drive": "",
-  "featured": false
-}
----
-Use `cin` to extract an integer. Try entering 42.
-
-```cpp
-#include <iostream>
-
-int main() {
-    int n;
-    if (std::cin >> n) std::cout << n << '\n';
-}
+```ts
+{ number: 6, drive: 'https://drive.google.com/file/d/FILE_ID/view?usp=sharing' },
 ```
-````
 
-- Match `topic` exactly to a roadmap topic. Add new topic names to a stage and at least one related problem when expanding the syllabus.
-- `order` controls lecture numbers and previous/next navigation. Use a number between existing values to insert a lesson.
-- `drive` can be omitted or empty. Optionally add `"duration": "18:42"` for a recording.
-- The homepage takes the first three lectures marked `featured` in lecture order. Change those flags to rotate the selection.
+The site sorts numerically, generates a title such as **Lecture 06** and publishes it at `/lectures/lecture-06`. Keep published numbers stable because links and local progress use them. The sidebar, previous and next links, search results, sitemap and totals update on rebuild. The homepage features the first three recordings. No topic, duration or notes are required.
 
 ### Share a Google Drive recording
 
@@ -83,6 +58,8 @@ int main() {
 The browser loads a lazy iframe from Drive’s preview URL. The website does not proxy files, grant permissions or bypass Drive playback limits. If playback is blocked, try the fallback link and check sharing settings, browser restrictions and Drive availability. The build checks URL shape only.
 
 ### Add a problem
+
+Use a short, stable lowercase filename with letters, digits and hyphens. Each problem file begins with a valid JSON object, a line containing only `---`, then Markdown. Only commit trusted author content. Restart the development server if it shows old Markdown. Run the tests and rebuild to publish changes.
 
 Replace the starter example for the same problem or add a new file. For example, `content/problems/watermelon.md` uses this format.
 
@@ -116,7 +93,7 @@ int main() {
 
 - Use Codeforces, LeetCode or CSES and an HTTPS link to the original page. Write your own approach and source code. Omit the full problem statement.
 - Choose Easy, Medium or Hard for consistent filtering. Use an optional numeric `rating` for rated problems. Difficulty labels for platforms without official tiers are editorial.
-- `tags` populate the archive filters. `topics` connect the problem to matching lectures and roadmap sections.
+- `tags` populate the archive filters. `topics` connect the problem to matching roadmap sections.
 - Set `sample` to false once you have supplied your own solution. Up to four featured problems appear on the homepage in filename order.
 - Use the filename without its extension in `content/sheets/index.ts`. List easier problems first. Update sheet references before removing any file. Problems can appear on multiple sheets without duplicating progress.
 
@@ -126,9 +103,9 @@ Paste the instructor’s public Codeforces, LeetCode and CSES profile URLs into 
 
 ## Progress and backups
 
-Each origin and browser profile has separate storage. Completed lectures, solved problems, bookmarks and the last opened lecture are stored under `0-1xSchool:progress`. The theme uses `theme`. The site computes module counts and overall completion from current IDs. Each lecture and problem contributes one unit. Bookmarks do not count toward completion.
+Each origin and browser profile has separate storage. Completed lectures, solved problems, bookmarks and the last opened lecture are stored under `0-1xSchool:progress`. The theme uses `theme`. The site computes playlist counts and overall completion from current IDs. Each lecture and problem contributes one unit. Bookmarks do not count toward completion.
 
-**Continue Learning** resumes the last opened lecture or finds the next unfinished lesson, wrapping to earlier gaps. The site tracks a lecture ID, not a playback timestamp inside Google Drive.
+**Continue Learning** resumes the last opened lecture or finds the next unfinished lesson, wrapping to earlier gaps. The Lectures page reopens the most recently selected recording. Drive playback position is private to the embedded player. Completion is manual.
 
 Use **My Progress → Export progress** to download versioned JSON. On another device, choose **Import progress**, inspect the counts and confirm **Replace progress**. Import replaces the local data. Export a backup first. Files over 1 MB, malformed lists and unsupported versions are rejected. Duplicate and unknown IDs are filtered out. Clearing browser storage removes progress. When persistent storage is unavailable the app warns you and keeps changes in memory until you leave.
 

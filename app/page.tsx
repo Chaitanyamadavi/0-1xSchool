@@ -1,15 +1,6 @@
 'use client'
 import Link from 'next/link'
-import {
-  Play,
-  Map,
-  ArrowRight,
-  CircleCheck,
-  BookOpen,
-  SquarePlay,
-  CodeXml,
-  ChevronRight,
-} from 'lucide-react'
+import { Play, Map, ArrowRight, CircleCheck, SquarePlay, CodeXml, ChevronRight } from 'lucide-react'
 import { Meter, useSchool } from '@/components/progress'
 import { buttonVariants } from '@/components/ui/button'
 import { ProblemList } from '@/components/problems'
@@ -30,7 +21,7 @@ function Section({ title, href, icon: Icon }: { title: string; href: string; ico
 }
 export default function Home() {
   const { lectures, problems, data, resume, percent } = useSchool()
-  const featured = lectures.filter((l) => l.featured).slice(0, 3)
+  const featured = lectures.slice(0, 3)
   return (
     <>
       <section className="hero">
@@ -75,17 +66,13 @@ export default function Home() {
             </div>
             <div className="card-body">
               <div className="flex items-center justify-between gap-2">
-                <small>Lecture {String(lectures.indexOf(l) + 1).padStart(2, '0')}</small>
+                <h3>{l.title}</h3>
                 {data.completed.includes(l.slug) ? (
-                  <CircleCheck size={16} className="success" />
+                  <CircleCheck size={17} className="success" aria-label="Completed" />
                 ) : (
-                  <span className="flex items-center gap-1.5 text-xs text-muted">
-                    <BookOpen size={14} />
-                    {l.duration ?? 'Notes'}
-                  </span>
+                  <ChevronRight size={17} className="text-muted" />
                 )}
               </div>
-              <h3>{l.title}</h3>
             </div>
           </Link>
         ))}

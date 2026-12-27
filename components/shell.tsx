@@ -110,7 +110,7 @@ function SearchDialog({ close }: { close: () => void }) {
       url: '/lectures/' + l.slug,
       subtitle: 'Lecture',
       icon: SquarePlay,
-      terms: l.topic + ' ' + l.description,
+      terms: 'lecture ' + l.slug.split('-')[1].replace(/^0/, ''),
     })),
     ...problems.map((p) => ({
       ...p,

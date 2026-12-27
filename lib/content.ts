@@ -1,11 +1,13 @@
+import { lectures } from '@/content/lectures'
 import { sheets } from '@/content/sheets'
 import { stages } from '@/content/roadmap'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Lecture, Problem, Catalog } from './types'
+import type { Problem, Catalog } from './types'
 import { driveUrls } from './drive'
 
-function load<T extends Lecture | Problem>(folder: string) {
+function loadProblems() {
+  const folder = 'problems'
   const directory = join(process.cwd(), 'content', folder)
   return readdirSync(directory)
     .filter((file) => file.endsWith('.md'))
@@ -15,34 +17,27 @@ function load<T extends Lecture | Problem>(folder: string) {
       const split = source.indexOf('\n---\n')
       if (split < 0 || !/^[a-z0-9-]+$/.test(slug))
         throw new Error('Check filename and header in ' + file)
-      const meta: T = { ...JSON.parse(source.slice(0, split)), slug }
+      const meta: Problem = { ...JSON.parse(source.slice(0, split)), slug }
       const body = source.slice(split + 5).trim()
       if (!meta.title || !body) throw new Error('Missing title or body in ' + file)
       return { meta, body }
     })
 }
-export const lessons = load<Lecture>('lectures').sort((a, b) => a.meta.order - b.meta.order)
-export const solutions = load<Problem>('problems')
+export const solutions = loadProblems()
 export const catalog: Catalog = {
-  lectures: lessons.map((item) => item.meta),
+  lectures,
   problems: solutions.map((item) => item.meta),
 }
-for (const l of catalog.lectures) {
-  if (l.drive) driveUrls(l.drive)
-  if (
-    !l.description ||
-    !stages.some((stage) => stage.topics.includes(l.topic)) ||
-    !Number.isFinite(l.order)
-  )
-    throw new Error('Check lecture ' + l.slug)
-}
+const previews = new Set(lectures.map((l) => driveUrls(l.drive).preview.split('?')[0]))
+if (previews.size !== lectures.length) throw new Error('Duplicate lecture recording')
+
 for (const p of catalog.problems) {
   if (
     !Array.isArray(p.tags) ||
     !p.tags.length ||
     !Array.isArray(p.topics) ||
     !p.topics.length ||
-    !p.topics.every((topic) => catalog.lectures.some((l) => l.topic === topic)) ||
+    !p.topics.every((topic) => stages.some((stage) => stage.topics.includes(topic))) ||
     !['Easy', 'Medium', 'Hard'].includes(p.difficulty) ||
     !['LeetCode', 'Codeforces', 'CSES'].includes(p.platform) ||
     !p.time ||

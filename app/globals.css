@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 :root {
+  scroll-padding-top: 84px;
   color-scheme: dark;
   --bg: #0b0b0f;
   --sidebar: #101015;
@@ -441,14 +442,7 @@ main {
 .card-body {
   padding: 17px 19px 20px;
 }
-.card-body small {
-  font:
-    12px ui-monospace,
-    monospace;
-  color: var(--accent);
-}
 .card-body h3 {
-  margin-top: 8px;
   letter-spacing: -0.02em;
 }
 .row {
@@ -803,10 +797,15 @@ pre {
 .player {
   display: flex;
   flex-direction: column;
-  margin: 20px 0;
 }
-.player iframe {
+.player > div:first-child {
+  background: #07070a;
   aspect-ratio: 16/9;
+  flex: none;
+}
+.player:is(.expanded, :fullscreen) > div:first-child {
+  flex: 1;
+  aspect-ratio: auto;
 }
 .player.expanded,
 .player:fullscreen {
@@ -861,7 +860,6 @@ summary:hover {
   border-radius: 0;
 }
 .roadmap section {
-  scroll-margin-top: 90px;
   padding-bottom: 32px;
   position: relative;
 }
@@ -915,5 +913,55 @@ summary:hover {
 @media (max-width: 355px) {
   .hero a:last-child {
     display: none;
+  }
+}
+.course {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 26cqw, 310px);
+  gap: 24px;
+  align-items: start;
+}
+.course-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+.course-controls nav > * {
+  padding-inline: 14px;
+}
+.playlist ol {
+  max-height: max(280px, 60dvh);
+  overflow: auto;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.playlist a {
+  border-radius: 8px;
+  padding: 15px 12px;
+  gap: 12px;
+  font-size: 14px;
+}
+.playlist a:hover {
+  background: var(--hover);
+}
+.playlist a[aria-current] {
+  background: var(--selected);
+  color: var(--accent);
+}
+@container (max-width: 800px) {
+  .course {
+    grid-template-columns: 1fr;
+  }
+}
+@container (max-width: 455px) {
+  .course-controls > button,
+  .course-controls nav {
+    width: 100%;
+  }
+  .course-controls nav > * {
+    flex: 1;
   }
 }

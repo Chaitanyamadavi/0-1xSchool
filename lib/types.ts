@@ -1,12 +1,7 @@
 export type Lecture = {
   slug: string
   title: string
-  topic: string
-  description: string
-  order: number
-  drive?: string
-  duration?: string
-  featured?: boolean
+  drive: string
 }
 export type Problem = {
   slug: string

@@ -5,8 +5,7 @@ export default function Page() {
     <>
       <h1>Learning Roadmap</h1>
       <p className="lead">
-        Expand each topic to find its lectures and practice problems. Finish the lectures to check
-        off a topic.
+        Expand a topic to find practice problems. Solve all its problems to check it off.
       </p>
       <Roadmap />
     </>

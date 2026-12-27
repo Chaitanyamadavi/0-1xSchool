@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { driveUrls } from '../lib/drive.ts'
 import { parseProgress, summary, empty } from '../lib/progress.ts'
+import { lectures } from '../content/lectures/index.ts'
 import { stages } from '../content/roadmap/index.ts'
 import { sheets } from '../content/sheets/index.ts'
 
@@ -17,24 +18,38 @@ function read(folder) {
       return { ...JSON.parse(meta), slug: f.slice(0, -3) }
     })
 }
-const lectures = read('lectures').sort((a, b) => a.order - b.order)
+
 const problems = read('problems')
-test('roadmap topics have lectures and practice', () => {
+test('playlist contains distinct numbered Drive recordings in order', () => {
+  const seen = new Set()
+  let previous = 0
+  for (const { slug, title, drive } of lectures) {
+    assert.match(title, /^Lecture [0-9]{2,}$/)
+    const number = Number(title.split(' ')[1])
+    assert.ok(number > previous)
+    previous = number
+    assert.equal(slug, title.toLowerCase().replace(' ', '-'))
+    const { preview, view } = driveUrls(drive)
+    assert.equal(preview, view.replace('/view', '/preview'))
+    assert.ok(!seen.has(preview))
+    seen.add(preview)
+  }
+  assert.ok(seen.size >= 5)
+})
+test('progress from sample notes never marks a recording as completed', () => {
+  const legacy = { ...empty, completed: ['intro'], last: 'intro', solved: [problems[0].slug] }
+  const cleaned = parseProgress(JSON.stringify(legacy), { lectures, problems })
+  assert.deepEqual(cleaned, { ...empty, solved: legacy.solved })
+  assert.equal(summary(cleaned, { lectures, problems }).resume.slug, 'lecture-01')
+})
+test('roadmap topics have practice', () => {
   const topics = stages.flatMap((s) => s.topics)
   assert.equal(new Set(topics).size, topics.length)
   for (const topic of topics) {
     assert.ok(
-      lectures.some((l) => l.topic === topic),
-      topic,
-    )
-    assert.ok(
       problems.some((p) => p.topics.includes(topic)),
       topic,
     )
-  }
-  for (const l of lectures) {
-    assert.ok(topics.includes(l.topic), l.title)
-    if (l.drive) driveUrls(l.drive)
   }
   for (const p of problems) for (const t of p.topics) assert.ok(topics.includes(t), p.title)
 })

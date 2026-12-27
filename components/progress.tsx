@@ -38,6 +38,7 @@ type Field = 'completed' | 'solved' | 'bookmarks'
 type Store = Catalog &
   ReturnType<typeof summary> & {
     data: Progress
+    ready: boolean
     toggle: (field: Field, slug: string) => void
     visit: (slug: string) => void
     replace: (data: Progress) => void
@@ -49,9 +50,9 @@ export function useSchool() {
   return value
 }
 export function School({ catalog, children }: { catalog: Catalog; children: React.ReactNode }) {
-  const raw = useSyncExternalStore(subscribe, read, () => null)
+  const raw = useSyncExternalStore(subscribe, read, () => undefined)
   const [memory, setMemory] = useState<Progress | null>(null)
-  const data = useMemo(() => memory ?? decode(raw, catalog), [raw, memory, catalog])
+  const data = useMemo(() => memory ?? decode(raw ?? null, catalog), [raw, memory, catalog])
   const replace = useCallback((next: Progress) => {
     try {
       localStorage.setItem(key, JSON.stringify(next))
@@ -77,7 +78,15 @@ export function School({ catalog, children }: { catalog: Catalog; children: Reac
   }
   return (
     <Context.Provider
-      value={{ ...catalog, ...summary(data, catalog), data, toggle, visit, replace }}
+      value={{
+        ready: raw !== undefined,
+        ...catalog,
+        ...summary(data, catalog),
+        data,
+        toggle,
+        visit,
+        replace,
+      }}
     >
       {memory && (
         <div

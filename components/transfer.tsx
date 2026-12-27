@@ -1,9 +1,10 @@
 'use client'
 import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { Download, Upload, ChevronRight } from 'lucide-react'
+import { Download, Upload } from 'lucide-react'
 import { parseProgress, type Progress } from '@/lib/progress'
 import { Meter, useSchool } from './progress'
+import { Playlist } from './playlist'
 import { Button } from './ui/button'
 
 export function ProgressPage() {
@@ -95,27 +96,7 @@ export function ProgressPage() {
           )}
         </div>
       </section>
-      <h2 className="mb-4">Module progress</h2>
-      <div className="panel rows">
-        {[...new Set(lectures.map((l) => l.topic))].map((topic) => {
-          const items = lectures.filter((l) => l.topic === topic)
-          const count = items.filter((l) => data.completed.includes(l.slug)).length
-          const next = items.find((l) => !data.completed.includes(l.slug)) ?? items[0]
-          return (
-            <Link key={topic} href={'/lectures/' + next.slug} className="row">
-              {topic}
-              <span
-                className={
-                  'ml-auto shrink-0 text-sm ' + (count === items.length ? 'success' : 'text-muted')
-                }
-              >
-                {count} / {items.length}
-              </span>
-              <ChevronRight size={16} />
-            </Link>
-          )
-        })}
-      </div>
+      <Playlist />
     </>
   )
 }
